@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gender Violence Data Analysis</title>
+    <script src="/js/chart.umd.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        .section { margin-bottom: 30px; border: 1px solid #eee; padding: 15px; border-radius: 5px; }
+        .chart-container { position: relative; height: 300px; width: 80%; margin: auto; }
+    </style>
+</head>
+<body>
+    <h1>Gender Violence Data Analysis</h1>
+
+    <div class="section">
+        <h2>1. Incident Distribution</h2>
+        <h3>Annual Incident Distribution</h3>
+        <div class="chart-container"><canvas id="annual-incidents-chart"></canvas></div>
+        <h3>Monthly Incident Distribution (Fecha_Hecho)</h3>
+        <div class="chart-container"><canvas id="monthly-incidents-hecho-chart"></canvas></div>
+        <h3>Daily Incident Distribution (Fecha_Hecho)</h3>
+        <div class="chart-container"><canvas id="daily-incidents-hecho-chart"></canvas></div>
+        <h3>Monthly Reporting Distribution (Fecha_Denuncia)</h3>
+        <div class="chart-container"><canvas id="monthly-incidents-denuncia-chart"></canvas></div>
+        <h3>Daily Reporting Distribution (Fecha_Denuncia)</h3>
+        <div class="chart-container"><canvas id="daily-incidents-denuncia-chart"></canvas></div>
+    </div>
+
+    <div class="section">
+        <h2>2. Victim Demographics</h2>
+        <h3>Victim Age Distribution</h3>
+        <div class="chart-container"><canvas id="victim-age-chart"></canvas></div>
+        <h3>Victim Sex Distribution</h3>
+        <div class="chart-container"><canvas id="victim-sex-chart"></canvas></div>
+        <h3>Victim Gender Identity Distribution</h3>
+        <div class="chart-container"><canvas id="victim-gender-identity-chart"></canvas></div>
+        <h3>Victim Socioeconomic Stratum Correlation</h3>
+        <div class="chart-container"><canvas id="victim-socioeconomic-chart"></canvas></div>
+        <h3>Victim Sexual Orientation Correlation</h3>
+        <div class="chart-container"><canvas id="victim-sexual-orientation-chart"></canvas></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Aggressor Profiles and Relationships</h2>
+        <h3>Aggressor Relationship with Victim</h3>
+        <div class="chart-container"><canvas id="aggressor-relationship-chart"></canvas></div>
+        <h3>Aggressor Cohabitation with Victim</h3>
+        <div class="chart-container"><canvas id="aggressor-cohabitation-chart"></canvas></div>
+    </div>
+
+    <div class="section">
+        <h2>4. Contextual Factors</h2>
+        <h3>Incidents by Victim Neighborhood</h3>
+        <div class="chart-container"><canvas id="context-neighborhood-chart"></canvas></div>
+        <h3>Incidents by Victim Residence Area</h3>
+        <div class="chart-container"><canvas id="context-residence-area-chart"></canvas></div>
+        <h3>Incidents by Scope/Place</h3>
+        <div class="chart-container"><canvas id="context-scope-chart"></canvas></div>
+        <h3>Incidents by Scenario</h3>
+        <div class="chart-container"><canvas id="context-scenario-chart"></canvas></div>
+        <h3>Incidents by Mechanism of Aggression</h3>
+        <div class="chart-container"><canvas id="context-mechanism-aggression-chart"></canvas></div>
+        <h3>Incidents by Alcohol/Substance Presence</h3>
+        <div class="chart-container"><canvas id="context-alcohol-substance-chart"></canvas></div>
+        <h3>Incidents by Victim Substance Abuse</h3>
+        <div class="chart-container"><canvas id="context-victim-substance-chart"></canvas></div>
+    </div>
+
+    <div class="section">
+        <h2>5. Incident Characteristics</h2>
+        <h3>Incidents by Victim History of Violence</h3>
+        <div class="chart-container"><canvas id="incident-history-violence-chart"></canvas></div>
+        <h3>Incidents by Victim Household Headship</h3>
+        <div class="chart-container"><canvas id="incident-household-headship-chart"></canvas></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+
+        async function fetchDataAndRenderChart(endpoint, chartId, labelKey, dataKey, chartType = 'bar', labelFormatter = null) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`);
+                const data = await response.json();
+
+                let labels = data.map(item => item[labelKey]);
+                if (labelFormatter) {
+                    labels = labels.map(labelFormatter);
+                }
+                const values = data.map(item => item[dataKey]);
+
+                const ctx = document.getElementById(chartId).getContext('2d');
+                new Chart(ctx, {
+                    type: chartType,
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Count',
+                            data: values,
+                            backgroundColor: [
+                                'rgba(255, 99, 132, 0.6)',
+                                'rgba(54, 162, 235, 0.6)',
+                                'rgba(255, 206, 86, 0.6)',
+                                'rgba(75, 192, 192, 0.6)',
+                                'rgba(153, 102, 255, 0.6)',
+                                'rgba(255, 159, 64, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(255, 99, 132, 1)',
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 206, 86, 1)',
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(153, 102, 255, 1)',
+                                'rgba(255, 159, 64, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error(`Error fetching data from ${endpoint}:`, error);
+                const container = document.getElementById(chartId).parentNode;
+                container.innerHTML = `<p>Error loading data: ${error.message}</p>`;
+            }
+        }
+
+        const booleanFormatter = (label) => {
+            if (label === 1) return 'Yes';
+            if (label === 0) return 'No';
+            return label;
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Incident Distribution
+            fetchDataAndRenderChart('/incidents/distribution/annual', 'annual-incidents-chart', 'year', 'count');
+            fetchDataAndRenderChart('/incidents/distribution/monthly', 'monthly-incidents-hecho-chart', 'month', 'count');
+            fetchDataAndRenderChart('/incidents/distribution/daily', 'daily-incidents-hecho-chart', 'day', 'count');
+            fetchDataAndRenderChart('/incidents/reporting/monthly', 'monthly-incidents-denuncia-chart', 'month', 'count');
+            fetchDataAndRenderChart('/incidents/reporting/daily', 'daily-incidents-denuncia-chart', 'day', 'count');
+
+            // Victim Demographics
+            fetchDataAndRenderChart('/victims/distribution/age', 'victim-age-chart', 'age', 'count');
+            fetchDataAndRenderChart('/victims/distribution/sex', 'victim-sex-chart', 'Sexo', 'count');
+            fetchDataAndRenderChart('/victims/distribution/gender-identity', 'victim-gender-identity-chart', 'Identidad', 'count');
+            fetchDataAndRenderChart('/victims/correlation/socioeconomic-stratum', 'victim-socioeconomic-chart', 'stratum', 'count');
+            fetchDataAndRenderChart('/victims/correlation/sexual-orientation', 'victim-sexual-orientation-chart', 'Orientacion', 'count');
+
+            // Aggressor Profiles and Relationships
+            fetchDataAndRenderChart('/aggressors/relationship', 'aggressor-relationship-chart', 'Relacion', 'count');
+            fetchDataAndRenderChart('/aggressors/cohabitation', 'aggressor-cohabitation-chart', 'Convive_Con_Agresor', 'count', 'pie', booleanFormatter);
+
+            // Contextual Factors
+            fetchDataAndRenderChart('/context/neighborhood', 'context-neighborhood-chart', 'Nombre_Barrio', 'count');
+            fetchDataAndRenderChart('/context/residence-area', 'context-residence-area-chart', 'Area_Residencia', 'count');
+            fetchDataAndRenderChart('/context/scope', 'context-scope-chart', 'Ambito', 'count');
+            fetchDataAndRenderChart('/context/scenario', 'context-scenario-chart', 'Escenario', 'count');
+            fetchDataAndRenderChart('/context/mechanism-of-aggression', 'context-mechanism-aggression-chart', 'Mecanismo', 'count');
+            fetchDataAndRenderChart('/context/alcohol-substance-presence', 'context-alcohol-substance-chart', 'Presencia_Alcohol_Otras_Sustancias', 'count', 'pie', booleanFormatter);
+            fetchDataAndRenderChart('/context/victim-substance-abuse', 'context-victim-substance-chart', 'Consumo_SPA_Victima', 'count', 'pie', booleanFormatter);
+
+            // Incident Characteristics
+            fetchDataAndRenderChart('/incidents/victim-history-of-violence', 'incident-history-violence-chart', 'Antecedentes_Violencia', 'count', 'pie', booleanFormatter);
+            fetchDataAndRenderChart('/incidents/victim-household-headship', 'incident-household-headship-chart', 'Victima_Jefa_Hogar', 'count', 'pie', booleanFormatter);
+        });
+    </script>
+</body>
+</html>
