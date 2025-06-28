@@ -14,6 +14,7 @@ COLLATE utf8mb4_unicode_ci;
 
 -- Select the newly created database for use
 USE `violencia_genero_db`;
+SET NAMES 'utf8mb4';
 
 -- =================================================================
 -- 1. CREATION OF LOOKUP TABLES (DIMENSIONS)
