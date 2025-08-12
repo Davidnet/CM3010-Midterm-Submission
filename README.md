@@ -1,90 +1,90 @@
-# Gender-Based Violence Analysis in Tunja, Colombia
+# Análisis de Violencia de Género en Tunja, Colombia
 
-## Introduction
+## Introducción
 
-This project analyzes data on gender-based violence in the municipality of Tunja, Colombia. The goal is to understand the characteristics of reported incidents, including temporal trends, victim and aggressor demographics, and contextual factors. The project uses a dataset from the Colombian National Police, which is cleaned, loaded into a MySQL database, and explored through a simple web application.
+Este proyecto analiza datos sobre la violencia de género en el municipio de Tunja, Colombia. El objetivo es comprender las características de los incidentes reportados, incluyendo tendencias temporales, demografía de víctimas y agresores, y factores contextuales. El proyecto utiliza un conjunto de datos de la Policía Nacional de Colombia, el cual es limpiado, cargado en una base de datos MySQL y explorado a través de una aplicación web sencilla.
 
-## Dataset
+## Conjunto de Datos
 
-### Source
-The dataset is sourced from the "Datos Abiertos" platform of the Colombian government and contains information on gender-based violence reported to the National Police in Tunja.
+### Fuente
+El conjunto de datos proviene de la plataforma "Datos Abiertos" del gobierno de Colombia y contiene información sobre la violencia de género reportada a la Policía Nacional en Tunja.
 
-- **Direct Link:** [https://www.datos.gov.co/d/scei-6ce4](https://www.datos.gov.co/d/scei-6ce4)
+- **Enlace Directo:** [https://www.datos.gov.co/d/scei-6ce4](https://www.datos.gov.co/d/scei-6ce4)
 
-### Description
-The dataset includes granular details about each reported incident, such as:
-- Dates of the report and the incident
-- Victim demographics (age, sex, sexual orientation, socioeconomic stratum)
-- Aggressor information (sex, relationship to the victim)
-- Contextual details (location, scenario, mechanism of aggression)
+### Descripción
+El conjunto de datos incluye detalles granulares sobre cada incidente reportado, tales como:
+- Fechas del reporte y del hecho
+- Demografía de la víctima (edad, sexo, orientación sexual, estrato socioeconómico)
+- Información del agresor (sexo, relación con la víctima)
+- Detalles contextuales (ubicación, escenario, mecanismo de agresión)
 
-### Data Quality and Cleaning
-The initial dataset had several quality issues, including:
-- Misspellings and inconsistent categorical values.
-- Missing values represented as the string "nan".
-- Inconsistent date formats.
+### Calidad y Limpieza de Datos
+El conjunto de datos inicial tenía varios problemas de calidad, incluyendo:
+- Errores de ortografía y valores categóricos inconsistentes.
+- Valores faltantes representados como la cadena de texto "nan".
+- Formatos de fecha inconsistentes.
 
-A data cleaning process was performed to address these issues, which included:
-- Standardizing textual entries.
-- Consolidating similar categories.
-- Handling "nan" values as true nulls.
-- Dropping records with inconsistent dates (e.g., report date before the incident date).
+Se realizó un proceso de limpieza de datos para solucionar estos problemas, que incluyó:
+- Estandarización de las entradas de texto.
+- Consolidación de categorías similares.
+- Manejo de los valores "nan" como verdaderos nulos.
+- Eliminación de registros con fechas inconsistentes (p. ej., fecha de reporte anterior a la fecha del hecho).
 
-The cleaned data is stored in `cleaned_violence_data.csv`. The cleaning process is documented in the `DatasetCM3010-Cleaning.ipynb` notebook.
+Los datos limpios se almacenan en `cleaned_violence_data.csv`. El proceso de limpieza está documentado en el cuaderno `DatasetCM3010-Cleaning.ipynb`.
 
-## Database Schema
+## Esquema de la Base de Datos
 
-The database is designed in 4th Normal Form (4NF) to ensure data integrity and minimize redundancy. The schema consists of a central fact table, `Casos_Violencia`, and several dimension tables for categorical data.
+La base de datos está diseñada en 4ª Forma Normal (4NF) para garantizar la integridad de los datos y minimizar la redundancia. El esquema consiste en una tabla de hechos central, `Casos_Violencia`, y varias tablas de dimensiones para los datos categóricos.
 
-### E/R Diagram
-A visual representation of the database schema can be found in the project's `draw.io` files.
+### Diagrama E/R
+Una representación visual del esquema de la base de datos se puede encontrar en los archivos `draw.io` del proyecto.
 
-### Tables
-- **Fact Table:** `Casos_Violencia` (stores the main incident data)
-- **Dimension Tables:** `Barrios`, `Sexos`, `Seguridad_Social`, `Orientaciones_Sexuales`, `Identidades_Genero`, `Relaciones_Familiares`, `Relaciones_No_Familiares`, `Mecanismos_Agresion`, `Escenarios`, `Ambitos`
+### Tablas
+- **Tabla de Hechos:** `Casos_Violencia` (almacena los datos principales de los incidentes)
+- **Tablas de Dimensiones:** `Barrios`, `Sexos`, `Seguridad_Social`, `Orientaciones_Sexuales`, `Identidades_Genero`, `Relaciones_Familiares`, `Relaciones_No_Familiares`, `Mecanismos_Agresion`, `Escenarios`, `Ambitos`
 
-The complete database schema can be found in `create_schema.sql`.
+El esquema completo de la base de datos se puede encontrar en `create_schema.sql`.
 
-## Installation
+## Instalación
 
-1. **Clone the repository:**
+1. **Clona el repositorio:**
    ```bash
    git clone <repository-url>
    cd <repository-directory>
    ```
 
-2. **Set up the MySQL database:**
-   - Ensure you have a MySQL server running.
-   - Create the database and tables using the `create_schema.sql` script:
+2. **Configura la base de datos MySQL:**
+   - Asegúrate de tener un servidor MySQL en funcionamiento.
+   - Crea la base de datos y las tablas usando el script `create_schema.sql`:
      ```bash
      mysql -u <username> -p < create_schema.sql
      ```
-   - Populate the database using the `bulk_inserts.sql` script. You may need to run the `create_bulk_inserts.py` script first to generate the necessary CSV files.
+   - Popula la base de datos usando el script `bulk_inserts.sql`. Puede que necesites ejecutar primero el script `create_bulk_inserts.py` para generar los archivos CSV necesarios.
      ```bash
      python create_bulk_inserts.py
      mysql -u <username> -p --local-infile=1 violencia_genero_db < bulk_inserts.sql
      ```
 
-3. **Install Python dependencies:**
+3. **Instala las dependencias de Python:**
    ```bash
    pip install -r requirements.txt
    ```
 
-## Usage
+## Uso
 
-To run the web application, execute the following command:
+Para ejecutar la aplicación web, ejecuta el siguiente comando:
 
 ```bash
 python app.py
 ```
 
-The application will be available at `http://127.0.0.1:5000`. The web application provides a user interface to query the database and explore the data.
+La aplicación estará disponible en `http://127.0.0.1:5000`. La aplicación web proporciona una interfaz de usuario para consultar la base de datos y explorar los datos.
 
-## Sample Queries
+## Consultas de Ejemplo
 
-Here are some examples of SQL queries used in the application to analyze the data:
+Aquí hay algunos ejemplos de consultas SQL utilizadas en la aplicación para analizar los datos:
 
-### Annual Distribution of Incidents
+### Distribución Anual de Incidentes
 ```sql
 SELECT YEAR(Fecha_Hecho) as year, COUNT(*) as count
 FROM Casos_Violencia
@@ -92,7 +92,7 @@ GROUP BY YEAR(Fecha_Hecho)
 ORDER BY YEAR(Fecha_Hecho);
 ```
 
-### Most Common Aggressor Relationships
+### Relaciones Más Comunes con el Agresor
 ```sql
 SELECT r.Relacion, COUNT(*) as count
 FROM Casos_Violencia cv
@@ -101,7 +101,7 @@ GROUP BY r.Relacion
 ORDER BY count DESC;
 ```
 
-### Highest Incidence by Neighborhood
+### Mayor Incidencia por Barrio
 ```sql
 SELECT b.Nombre_Barrio, COUNT(*) as count
 FROM Casos_Violencia cv
